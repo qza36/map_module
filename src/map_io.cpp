@@ -1,7 +1,8 @@
-#include <filesystem>
 #include <iostream>
-#include <memory>
 #include <string>
+
+#include <filesystem>
+
 #include "map_io.hpp"
 #include "Magick++.h"
 #include <eigen3/Eigen/Eigen>
@@ -134,10 +135,4 @@ bool map_module::map_io::showDebugImage(const std::string& out_file) const
     Magick::displayImages(images.begin(), images.end());
 
     return true;
-}
-
-int main() {
-    std::string yaml_file = "../maps/test.yaml";
-    std::make_shared<map_module::map_io>(yaml_file);
-    return 0;
 }

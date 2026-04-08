@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(map_io LANGUAGES CXX)
+project(map_module LANGUAGES CXX)
 
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -19,11 +19,20 @@ else()
     message(FATAL_ERROR "Could not find GraphicsMagick++ or ImageMagick Magick++ via pkg-config.")
 endif()
 
-add_executable(map_io src/map_io.cpp)
+add_library(map_module src/map_io.cpp)
 
-target_link_libraries(map_io PRIVATE
+target_link_libraries(map_module PUBLIC
     yaml-cpp::yaml-cpp
+)
+
+target_link_libraries(map_module PRIVATE
     ${MAGICK_TARGET}
 )
 
-target_include_directories(map_io PRIVATE include)
+target_include_directories(map_module PUBLIC
+    ${CMAKE_CURRENT_SOURCE_DIR}/include
+)
+
+add_executable(map_module_demo src/main.cpp)
+
+target_link_libraries(map_module_demo PRIVATE map_module)
