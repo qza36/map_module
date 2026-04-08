@@ -3,9 +3,10 @@
 
 #include <filesystem>
 #include <string>
+#include <vector>
 
+#include "core_types.hpp"
 #include "yaml-cpp/yaml.h"
-#include "map_node.hpp"
 
 namespace map_module {
     struct LoadParameters {
@@ -46,11 +47,8 @@ namespace map_module {
          */
         LOAD_MAP_STATUS loadMap();
         /**
-         * @brief Display img
-         * @return True
+         * @brief Access loaded map data.
          */
-        bool showDebugImage(const std::string& out_file) const;
-
         const GridMap & getMap() const {
             return map_;
         }

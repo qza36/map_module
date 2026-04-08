@@ -5,6 +5,10 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+if(NOT TARGET core_types)
+    add_subdirectory(../core_types ${CMAKE_CURRENT_BINARY_DIR}/core_types_build)
+endif()
+
 find_package(PkgConfig REQUIRED)
 find_package(yaml-cpp REQUIRED)
 
@@ -23,6 +27,7 @@ add_library(map_module src/map_io.cpp)
 
 target_link_libraries(map_module PUBLIC
     yaml-cpp::yaml-cpp
+    core_types
 )
 
 target_link_libraries(map_module PRIVATE
@@ -32,7 +37,3 @@ target_link_libraries(map_module PRIVATE
 target_include_directories(map_module PUBLIC
     ${CMAKE_CURRENT_SOURCE_DIR}/include
 )
-
-add_executable(map_module_demo src/main.cpp)
-
-target_link_libraries(map_module_demo PRIVATE map_module)

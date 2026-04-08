@@ -1,18 +1,19 @@
+#include "map_io.hpp"
+
 #include <cstring>
+#include <filesystem>
 #include <iostream>
 #include <string>
 
-#include <filesystem>
-
-#include "map_io.hpp"
 #include "Magick++.h"
 #include <eigen3/Eigen/Eigen>
 
 map_module::LoadParameters
-map_module::map_io::loadMapYaml(const std::string & yaml_filename){
+map_module::map_io::loadMapYaml(const std::string &yaml_filename)
+{
     yaml_path_ = std::filesystem::absolute(yaml_filename);
     YAML::Node doc = YAML::LoadFile(yaml_filename);
-    std::cout << "load yaml:" << yaml_path_  << "\n";
+    std::cout << "load yaml:" << yaml_path_ << "\n";
 
     params_.image_file_name = doc["image"].as<std::string>();
     params_.resolution = doc["resolution"].as<double>();
@@ -25,9 +26,8 @@ map_module::map_io::loadMapYaml(const std::string & yaml_filename){
 
     if (params_.image_file_name.empty()) {
         throw YAML::Exception(doc["image"].Mark(), "The image tag was empty.");
-    }else {
-        //std::cout << "map name:" <<params_.image_file_name ;
     }
+
     return params_;
 }
 
@@ -50,14 +50,16 @@ map_module::map_io::loadMap()
         map_.origin.x = params_.origin[0];
         map_.origin.y = params_.origin[1];
         map_.origin.yaw = params_.origin[2];
-        std::cout << "map info:" << "\n"
-        <<"width: "<< map_.width << "\n"
-        <<"height: " << map_.height << "\n";
+
+        std::cout << "map info:\n"
+                  << "width: " << map_.width << "\n"
+                  << "height: " << map_.height << "\n";
+
         Magick::Image gray = img;
         gray.type(Magick::GrayscaleType);
 
-        const size_t width = gray.columns();
-        const size_t height = gray.rows();
+        const std::size_t width = gray.columns();
+        const std::size_t height = gray.rows();
 
         std::vector<uint8_t> buffer(width * height);
         gray.write(0, 0, width, height, "I", Magick::CharPixel, buffer.data());
@@ -90,53 +92,9 @@ map_module::map_io::loadMap()
         std::memcpy(map_.data.data(), flipped.data(), width * height * sizeof(int8_t));
 
         return LOAD_MAP_SUCCESS;
-    } catch (const Magick::Exception&) {
+    } catch (const Magick::Exception &) {
         return INVALID_MAP_DATA;
-    } catch (const std::exception&) {
+    } catch (const std::exception &) {
         return INVALID_MAP_DATA;
     }
-}
-
-bool map_module::map_io::showDebugImage(const std::string& out_file) const
-{
-    if (map_.data.empty() || map_.width == 0 || map_.height == 0) {
-        return false;
-    }
-
-    const size_t width = map_.width;
-    const size_t height = map_.height;
-
-    std::vector<uint8_t> buffer(width * height, 0);
-
-    // map_.data 的 (0,0) 是左下角
-    // 图像的 (0,0) 是左上角
-    // 所以写图片时要再翻转一次 y
-    for (size_t y_img = 0; y_img < height; ++y_img) {
-        size_t y_grid = height - 1 - y_img;
-
-        for (size_t x = 0; x < width; ++x) {
-            int8_t cell = map_.data[y_grid * width + x];
-
-            uint8_t pixel = 127;  // unknown -> gray
-            if (cell == 0) {
-                pixel = 255;      // free -> white
-            } else if (cell == 100) {
-                pixel = 0;        // occupied -> black
-            }
-
-            buffer[y_img * width + x] = pixel;
-        }
-    }
-
-    /*   save map  */
-    // Magick::Image img;
-    // img.read(width, height, "I", Magick::CharPixel, buffer.data());
-    // img.write(out_file);
-
-    Magick::Image img;
-    img.read(width, height, "I", Magick::CharPixel, buffer.data());
-    std::list<Magick::Image> images{img};
-    Magick::displayImages(images.begin(), images.end());
-
-    return true;
 }
