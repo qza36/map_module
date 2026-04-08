@@ -1,3 +1,4 @@
+#include <cstring>
 #include <iostream>
 #include <string>
 
@@ -7,10 +8,11 @@
 #include "Magick++.h"
 #include <eigen3/Eigen/Eigen>
 
-map_module::map_io::LoadParameters
+map_module::LoadParameters
 map_module::map_io::loadMapYaml(const std::string & yaml_filename){
     yaml_path_ = std::filesystem::absolute(yaml_filename);
     YAML::Node doc = YAML::LoadFile(yaml_filename);
+    std::cout << "load yaml:" << yaml_path_  << "\n";
 
     params_.image_file_name = doc["image"].as<std::string>();
     params_.resolution = doc["resolution"].as<double>();
@@ -48,7 +50,9 @@ map_module::map_io::loadMap()
         map_.origin.x = params_.origin[0];
         map_.origin.y = params_.origin[1];
         map_.origin.yaw = params_.origin[2];
-
+        std::cout << "map info:" << "\n"
+        <<"width: "<< map_.width << "\n"
+        <<"height: " << map_.height << "\n";
         Magick::Image gray = img;
         gray.type(Magick::GrayscaleType);
 

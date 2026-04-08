@@ -8,16 +8,16 @@
 #include "map_node.hpp"
 
 namespace map_module {
+    struct LoadParameters {
+        std::string image_file_name;
+        double resolution{0};
+        std::vector<double> origin{0, 0, 0};
+        double free_thresh{0.196};
+        double occupied_thresh{0.65};
+        bool negate{false};
+    };
     class map_io {
     public:
-        struct LoadParameters {
-            std::string image_file_name;
-            double resolution{0};
-            std::vector<double> origin{0, 0, 0};
-            double free_thresh{0.196};
-            double occupied_thresh{0.65};
-            bool negate{false};
-        };
         typedef enum
         {
             LOAD_MAP_SUCCESS,
@@ -25,11 +25,8 @@ namespace map_module {
             INVALID_MAP_METADATA,
             INVALID_MAP_DATA
           } LOAD_MAP_STATUS;
-
         explicit map_io(const std::string &yaml_filename) {
             loadMapYaml(yaml_filename);
-            loadMap();
-            showDebugImage("test.pgm");
         }
         ~map_io() {
 
@@ -53,6 +50,10 @@ namespace map_module {
          * @return True
          */
         bool showDebugImage(const std::string& out_file) const;
+
+        const GridMap & getMap() const {
+            return map_;
+        }
     private:
         GridMap map_;
         LoadParameters params_;
